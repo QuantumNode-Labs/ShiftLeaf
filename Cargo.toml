@@ -1,0 +1,40 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/shiftleaf-core",
+    "crates/shiftleaf-cli",
+    "crates/shiftleaf-daemon",
+    "crates/shiftleaf-wasm",
+    "crates/shiftleaf-fuzz",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+authors = ["QuantumNode-Labs"]
+repository = "https://github.com/QuantumNode-Labs/ShiftLeaf"
+documentation = "https://github.com/QuantumNode-Labs/ShiftLeaf/tree/main/docs"
+keywords = ["post-quantum", "merkle-tree", "authentication", "ml-dsa", "tokens"]
+categories = ["cryptography", "authentication", "web-programming", "wasm"]
+
+[workspace.dependencies]
+crypshift-core = { version = "0.2.1", default-features = false }
+crypshift-policy = { version = "0.2.1", default-features = false }
+sha2 = "0.10"
+subtle = "2.6"
+zeroize = { version = "1.8", features = ["derive"] }
+getrandom = "0.2"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = "symbols"
+panic = "abort"
+
+[profile.release.package.shiftleaf-wasm]
+opt-level = "z"
+strip = "debuginfo"

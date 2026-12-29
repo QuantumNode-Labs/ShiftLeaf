@@ -1,0 +1,23 @@
+[package]
+name = "shiftleaf-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "Key ceremony, batch issuance, 1-bit revocation, and head-to-head PQC benchmark CLI for ShiftLeaf"
+
+[[bin]]
+name = "shiftleaf"
+path = "src/main.rs"
+
+[dependencies]
+shiftleaf-core = { path = "../shiftleaf-core" }
+crypshift-core = { workspace = true, features = ["backend-rustcrypto"] }
+crypshift-policy = { workspace = true, features = ["pure-rust"] }
+getrandom = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+subtle = { workspace = true }
+zeroize = { workspace = true }
+

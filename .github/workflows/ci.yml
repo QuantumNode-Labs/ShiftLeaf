@@ -1,0 +1,61 @@
+name: CI, Differential Oracle & Fuzzing
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Unit Tests, Differential Oracle, Invariants, Fuzzing & WASM
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust stable + wasm32 target
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Cache Cargo registry and build artifacts
+        uses: Swatinem/rust-cache@v2
+
+      - name: Install wasm-bindgen-cli 0.2.130
+        run: cargo install wasm-bindgen-cli --version 0.2.130 --locked
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Enforce Clippy pedantic zero-warning gate
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: Enforce 100% NatSpec rustdoc coverage
+        run: RUSTDOCFLAGS="-D warnings" cargo doc --no-deps --workspace
+
+      - name: Run workspace unit tests (all 5 crates)
+        run: cargo test --workspace
+
+      - name: Build release binaries with path remapping
+        run: |
+          RUSTFLAGS="--remap-path-prefix=$(pwd)=/src --remap-path-prefix=${CARGO_HOME:-$HOME/.cargo}=/cargo --remap-path-prefix=$HOME=/build" \
+            cargo build --release -p shiftleaf-cli -p shiftleaf-daemon -p shiftleaf-fuzz
+
+      - name: Execute Differential RFC 6962 Oracle, Algebraic Invariants & 450k+ Fuzzing
+        run: ./target/release/shiftleaf-fuzz
+
+      - name: Build OPSEC-sanitized WebAssembly verifier
+        run: python3 scripts/build_wasm.py
+
+      - name: Execute 3-Runtime Polyglot Differential Check (Rust == Python 3 == Node.js WASM)
+        run: python3 scripts/verify_differential_polyglot.py
+
+      - name: Execute Head-to-Head PQC Token Benchmark
+        run: ./target/release/shiftleaf bench
+

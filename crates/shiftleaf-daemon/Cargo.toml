@@ -1,0 +1,19 @@
+[package]
+name = "shiftleaf-daemon"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+description = "Zero-TCP Unix-socket authority and microsecond cookie-verification sidecar for ShiftLeaf"
+
+[dependencies]
+shiftleaf-core = { path = "../shiftleaf-core" }
+crypshift-core = { workspace = true, features = ["backend-rustcrypto"] }
+crypshift-policy = { workspace = true, features = ["pure-rust"] }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+subtle = { workspace = true }
+zeroize = { workspace = true }
+

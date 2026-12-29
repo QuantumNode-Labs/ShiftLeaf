@@ -1,0 +1,8 @@
+/target/
+/wasm-pkg/
+/.demo-authority/
+*.kek
+*.csks
+*.secret
+*.tsbuildinfo
+
